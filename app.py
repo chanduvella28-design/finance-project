@@ -2,10 +2,32 @@ from flask import Flask, render_template, request,redirect,session
 from datetime import datetime, timedelta, date
 from urllib.parse import quote
 import psycopg2
+import joblib
 import qrcode
+
 import os
 
 app = Flask(__name__)
+risk_model = joblib.load("risk_model.pkl")
+def predict_risk(
+    principal_amount,
+    interest_rate,
+    loan_age_days,
+    total_payments,
+    payment_ratio
+):
+
+    prediction = risk_model.predict([
+        [
+            principal_amount,
+            interest_rate,
+            loan_age_days,
+            total_payments,
+            payment_ratio
+        ]
+    ])
+
+    return prediction[0]
 app.secret_key="finance123"
 
 conn = psycopg2.connect(
@@ -28,7 +50,7 @@ def login():
         username = request.form.get('username')
         password = request.form.get('password')
 
-        if username == "admin" and password == "1234":
+        if username == "VRC" and password == "8686":
 
             session['user'] = username
             return redirect('/')
@@ -163,16 +185,141 @@ def active_customers():
             principal_amount,
             interest_rate,
             duration_type,
-            status
+            status,
+            due_date
         FROM customers
         WHERE status='ACTIVE'
     """)
 
     customers = cursor.fetchall()
 
+    # --------------------------------
+    # ML RISK PREDICTION
+    # --------------------------------
+
+    customers_with_risk = []
+
+    for customer in customers:
+
+        customer_id = customer[0]
+        name = customer[1]
+        mobile = customer[2]
+        principal = float(customer[3])
+        rate = float(customer[4])
+        duration = customer[5]
+        status = customer[6]
+        due_date = customer[7]
+
+        # --------------------------------
+        # GET LOAN DATE
+        # --------------------------------
+
+        cursor.execute("""
+            SELECT loan_date
+            FROM customers
+            WHERE id=%s
+        """, (customer_id,))
+
+        loan_date = cursor.fetchone()[0]
+
+        if isinstance(loan_date, str):
+            loan_date = datetime.strptime(
+                loan_date,
+                "%Y-%m-%d"
+            ).date()
+
+        # --------------------------------
+        # LOAN AGE
+        # --------------------------------
+
+        loan_age_days = (date.today() - loan_date).days
+
+        # --------------------------------
+        # TOTAL PAYMENTS
+        # --------------------------------
+
+        cursor.execute("""
+            SELECT COUNT(*)
+            FROM interest_payments
+            WHERE customer_id=%s
+        """, (customer_id,))
+
+        total_payments = cursor.fetchone()[0]
+
+        # --------------------------------
+        # PAYMENT RATIO
+        # --------------------------------
+
+        if loan_age_days > 0:
+            payment_ratio = total_payments / loan_age_days
+        else:
+            payment_ratio = 0
+
+        # --------------------------------
+        # PREDICT RISK
+        # --------------------------------
+
+        risk = predict_risk(
+            principal,
+            rate,
+            loan_age_days,
+            total_payments,
+            payment_ratio
+        )
+
+        # --------------------------------
+        # MODEL CONFIDENCE
+        # --------------------------------
+
+        prediction_data = [[
+            principal,
+            rate,
+            loan_age_days,
+            total_payments,
+            payment_ratio
+        ]]
+
+        probabilities = risk_model.predict_proba(
+            prediction_data
+        )
+
+        confidence = max(probabilities[0]) * 100
+        confidence = round(confidence, 2)
+
+        print(
+            "Customer:",
+            name,
+            "| Risk:",
+            risk,
+            "| Confidence:",
+            confidence
+        )
+
+        # --------------------------------
+        # STORE CUSTOMER + ML RESULT
+        # --------------------------------
+
+        customers_with_risk.append(
+            (
+                customer_id,
+                name,
+                mobile,
+                principal,
+                rate,
+                duration,
+                status,
+                risk,
+                confidence
+            )
+        )
+
+    # --------------------------------
+    # SHOW ACTIVE CUSTOMERS PAGE
+    # --------------------------------
+
     return render_template(
         'active_customer.html',
-        customers=customers
+        customers=customers_with_risk
     )
 
 
@@ -476,6 +623,10 @@ def payment_history():
 @app.route('/customer/<int:customer_id>')
 def customer_details(customer_id):
 
+    # --------------------------------
+    # GET CUSTOMER DETAILS
+    # --------------------------------
+
     cursor.execute("""
         SELECT *
         FROM customers
@@ -483,6 +634,14 @@ def customer_details(customer_id):
     """, (customer_id,))
 
     customer = cursor.fetchone()
+
+    if customer is None:
+        return "Customer not found"
+
+
+    # --------------------------------
+    # GET PAYMENT HISTORY
+    # --------------------------------
 
     cursor.execute("""
         SELECT
@@ -495,10 +654,79 @@ def customer_details(customer_id):
 
     payments = cursor.fetchall()
 
+
+    # --------------------------------
+    # ML RISK PREDICTION
+    # --------------------------------
+
+    principal = float(customer[4])
+    interest_rate = float(customer[5])
+    loan_date = customer[6]
+
+
+    # Convert loan date if stored as text
+    if isinstance(loan_date, str):
+        loan_date = datetime.strptime(
+            loan_date,
+            "%Y-%m-%d"
+        ).date()
+
+
+    # Calculate loan age
+    loan_age_days = (date.today() - loan_date).days
+
+
+    # --------------------------------
+    # NUMBER OF PAYMENTS
+    # --------------------------------
+
+    total_payments = len(payments)
+
+
+    # --------------------------------
+    # PAYMENT RATIO
+    # --------------------------------
+
+    if loan_age_days > 0:
+        payment_ratio = total_payments / loan_age_days
+    else:
+        payment_ratio = 0
+
+
+    # --------------------------------
+    # PREDICT RISK
+    # --------------------------------
+
+    risk = predict_risk(
+        principal,
+        interest_rate,
+        loan_age_days,
+        total_payments,
+        payment_ratio
+    )
+
+
+    # --------------------------------
+    # PRINT RESULT IN TERMINAL
+    # --------------------------------
+
+    print(
+        "Customer:",
+        customer[1],
+        "| Risk:",
+        risk
+    )
+
+
+    # --------------------------------
+    # SEND DATA TO HTML
+    # --------------------------------
+
     return render_template(
         'customer_details.html',
         customer=customer,
-        payments=payments
+        payments=payments,
+        risk=risk
     )
 @app.route('/logout')
 def logout():

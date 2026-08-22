@@ -1,8 +1,13 @@
 <!DOCTYPE html>
+
 <html>
+
 <head>
+
     <title>Active Customers</title>
+
 </head>
+
 <body>
 
 <h1>Active Customers</h1>
@@ -10,6 +15,7 @@
 <table border="1">
 
 <tr>
+
     <th>ID</th>
     <th>Name</th>
     <th>Mobile</th>
@@ -17,40 +23,122 @@
     <th>Rate</th>
     <th>Duration</th>
     <th>Status</th>
+    <th>Risk</th>
+    <th>Confidence</th>
     <th>Action</th>
+
 </tr>
+
 
 {% for customer in customers %}
 
 <tr>
-    <td>{{ customer[0] }}</td>
-    <td>
-    <a href="/customer/{{ customer[0] }}">
-        {{ customer[1] }}
-    </a>
-    </td>
-    <td>{{ customer[2] }}</td>
-    <td>{{ customer[3] }}</td>
-    <td>{{ customer[4] }}</td>
-    <td>{{ customer[5] }}</td>
-    <td>{{ customer[6] }}</td>
 
     <td>
-        <a href="/close_loan/{{ customer[0] }}">
-            Close Loan
-        </a>
+        {{ customer[0] }}
     </td>
+
+
+    <td>
+
+        <a href="/customer/{{ customer[0] }}">
+
+            {{ customer[1] }}
+
+        </a>
+
+    </td>
+
+
+    <td>
+        {{ customer[2] }}
+    </td>
+
+
+    <td>
+        {{ customer[3] }}
+    </td>
+
+
+    <td>
+        {{ customer[4] }}
+    </td>
+
+
+    <td>
+        {{ customer[5] }}
+    </td>
+
+
+    <td>
+        {{ customer[6] }}
+    </td>
+
+
+    <!-- ML Risk Prediction -->
+
+    <td>
+
+        {% if customer[7] == "LOW" %}
+
+            🟢 <b>LOW</b>
+
+        {% elif customer[7] == "MEDIUM" %}
+
+            🟡 <b>MEDIUM</b>
+
+        {% elif customer[7] == "HIGH" %}
+
+            🔴 <b>HIGH</b>
+
+        {% else %}
+
+            {{ customer[7] }}
+
+        {% endif %}
+
+    </td>
+
+
+    <!-- ML Model Confidence -->
+
+    <td>
+
+        {{ customer[8] }}%
+
+    </td>
+
+
+    <!-- Close Loan -->
+
+    <td>
+
+        <a href="/close_loan/{{ customer[0] }}">
+
+            Close Loan
+
+        </a>
+
+    </td>
+
 </tr>
 
 {% endfor %}
 
 </table>
 
-<br><br>
+
+<br>
+<br>
+
 
 <a href="/">
+
     Back To Home
+
 </a>
 
+
 </body>
+
 </html>

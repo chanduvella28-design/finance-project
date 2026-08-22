@@ -18,6 +18,50 @@
 
 <hr>
 
+<h2>ML Risk Prediction</h2>
+
+{% if risk == "LOW" %}
+
+    <h3 style="color: green;">
+        🟢 Risk Level: LOW
+    </h3>
+
+    <p>
+        This customer currently shows a lower repayment risk
+        based on the available loan and payment data.
+    </p>
+
+{% elif risk == "MEDIUM" %}
+
+    <h3 style="color: orange;">
+        🟡 Risk Level: MEDIUM
+    </h3>
+
+    <p>
+        This customer should be monitored based on the
+        available loan and payment data.
+    </p>
+
+{% elif risk == "HIGH" %}
+
+    <h3 style="color: red;">
+        🔴 Risk Level: HIGH
+    </h3>
+
+    <p>
+        This customer shows a higher repayment risk based
+        on the available loan and payment data.
+    </p>
+
+{% endif %}
+<h3>
+    Model Confidence: {{ confidence }}%
+</h3>
+
+<hr>
+
+<hr>
+
 <h2>Interest Payment History</h2>
 
 <table border="1">
