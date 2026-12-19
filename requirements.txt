@@ -3,3 +3,7 @@ gunicorn
 psycopg2-binary
 qrcode
 Pillow
+joblib
+scikit-learn
+pandas
+numpy

@@ -35,7 +35,7 @@ conn = psycopg2.connect(
     database="postgres",
     user="postgres.grbthehtduyjalhtefmb",
     password="Raghu@707586",
-    port="6543"
+    port="5432"
 )
 
 cursor = conn.cursor()
