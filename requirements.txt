@@ -4,6 +4,6 @@ psycopg2-binary
 qrcode
 Pillow
 joblib
-scikit-learn
+scikit-learn==1.9.0
 pandas
 numpy
