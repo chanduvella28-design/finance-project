@@ -863,6 +863,118 @@ def customer_details(customer_id):
         print("CUSTOMER DETAILS ERROR:", e)
         raise
 
+
+# --------------------------------
+# ACCOUNT DETAILS
+# --------------------------------
+
+
+@app.route('/account')
+@login_required
+def account():
+
+    user_id = session['user_id']
+
+    conn = get_db()
+    cursor = conn.cursor()
+
+    try:
+        cursor.execute("""
+            SELECT username
+            FROM users
+            WHERE id = %s
+        """, (user_id,))
+
+        user = cursor.fetchone()
+
+        if not user:
+            flash("Account not found.")
+            return redirect(url_for('login'))
+
+        return render_template(
+            'account.html',
+            username=user[0]
+        )
+
+    except Exception as e:
+        conn.rollback()
+        print("ACCOUNT ERROR:", e)
+        raise
+
+    finally:
+        cursor.close()
+
+
+
+# --------------------------------
+# CHANGE PASSWORD
+# --------------------------------
+
+@app.route('/change_password', methods=['GET', 'POST'])
+@login_required
+def change_password():
+
+    if request.method == 'POST':
+
+        old_password = request.form.get('old_password', '')
+        new_password = request.form.get('new_password', '')
+        confirm_password = request.form.get('confirm_password', '')
+
+        user_id = session['user_id']
+
+        if not old_password or not new_password or not confirm_password:
+            flash("Please fill all password fields.")
+            return redirect(url_for('change_password'))
+
+        if len(new_password) < 8:
+            flash("New password must contain at least 8 characters.")
+            return redirect(url_for('change_password'))
+
+        if new_password != confirm_password:
+            flash("New passwords do not match.")
+            return redirect(url_for('change_password'))
+
+        if old_password == new_password:
+            flash("New password must be different from old password.")
+            return redirect(url_for('change_password'))
+
+        try:
+            cursor.execute("""
+                SELECT password_hash
+                FROM users
+                WHERE id = %s
+            """, (user_id,))
+
+            user = cursor.fetchone()
+
+            if not user:
+                flash("Account not found.")
+                return redirect(url_for('login'))
+
+            if not check_password_hash(user[0], old_password):
+                flash("Old password is incorrect.")
+                return redirect(url_for('change_password'))
+
+            new_password_hash = generate_password_hash(new_password)
+
+            cursor.execute("""
+                UPDATE users
+                SET password_hash = %s
+                WHERE id = %s
+            """, (new_password_hash, user_id))
+
+            conn.commit()
+
+            flash("Password changed successfully!")
+
+            return redirect(url_for('account'))
+
+        except Exception:
+            conn.rollback()
+            raise
+
+    return render_template('change_password.html')
+
 @app.route('/logout')
 def logout():
 

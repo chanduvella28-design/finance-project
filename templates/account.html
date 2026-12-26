@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Details</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            color: #17365d;
+            margin-top: 0;
+        }
+
+        .detail {
+            padding: 15px;
+            margin: 18px 0;
+            background: #f5f7fa;
+            border-radius: 8px;
+        }
+
+        .label {
+            color: #777;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .value {
+            font-size: 17px;
+            font-weight: bold;
+            color: #222;
+        }
+
+        .button {
+            display: block;
+            text-decoration: none;
+            text-align: center;
+            padding: 13px;
+            margin-top: 15px;
+            border-radius: 7px;
+            background: #17365d;
+            color: white;
+        }
+
+        .back {
+            background: #6c757d;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Account Details</h2>
+
+    <div class="detail">
+        <div class="label">Username</div>
+        <div class="value">{{ username }}</div>
+    </div>
+
+    <div class="detail">
+        <div class="label">Password</div>
+        <div class="value">••••••••••</div>
+        <small style="color: #777;">
+            Your password is securely stored and cannot be displayed.
+        </small>
+    </div>
+
+    <a href="{{ url_for('change_password') }}" class="button">
+        Change Password
+    </a>
+
+    <a href="{{ url_for('home') }}" class="button back">
+        Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

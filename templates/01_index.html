@@ -21,13 +21,61 @@
         padding:20px;
     }
 
-    .logout{
-        float:right;
-        margin-right:20px;
-        color:white;
-        text-decoration:none;
-        font-weight:bold;
-    }
+    .header{
+    background:#003366;
+    color:white;
+    padding:20px;
+    position:relative;
+}
+
+.header-actions{
+    position:absolute;
+    right:20px;
+    top:20px;
+    display:flex;
+    align-items:center;
+    gap:15px;
+}
+
+.logout{
+    color:white;
+    text-decoration:none;
+    font-weight:bold;
+}
+
+.account-menu-button{
+    background:transparent;
+    border:1px solid white;
+    color:white;
+    font-size:22px;
+    padding:5px 10px;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+.account-dropdown{
+    display:none;
+    position:absolute;
+    right:0;
+    top:45px;
+    background:white;
+    min-width:180px;
+    box-shadow:0 3px 12px rgba(0,0,0,0.2);
+    border-radius:8px;
+    z-index:100;
+    text-align:left;
+}
+
+.account-dropdown a{
+    display:block;
+    padding:12px 15px;
+    color:#003366;
+    text-decoration:none;
+}
+
+.account-dropdown a:hover{
+    background:#f0f0f0;
+}
 
     .stats{
         display:flex;
@@ -81,11 +129,31 @@
 
 <div class="header">
 
-```
-<a href="/logout" class="logout">Logout</a>
+    <div class="header-actions">
 
-<h1>Finance Management System</h1>
-```
+        <button class="account-menu-button"
+                type="button"
+                onclick="toggleAccountMenu()">
+            ☰
+        </button>
+
+        <a href="/logout" class="logout">Logout</a>
+
+        <div class="account-dropdown" id="accountDropdown">
+
+            <a href="{{ url_for('account') }}">
+                👤 Account Details
+            </a>
+
+            <a href="{{ url_for('change_password') }}">
+                🔒 Change Password
+            </a>
+
+        </div>
+
+    </div>
+
+    <h1>Finance Management System</h1>
 
 </div>
 
@@ -140,6 +208,19 @@
 ```
 
 </div>
+<script>
+function toggleAccountMenu() {
+
+    const menu = document.getElementById("accountDropdown");
+
+    if (menu.style.display === "block") {
+        menu.style.display = "none";
+    } else {
+        menu.style.display = "block";
+    }
+
+}
+</script>
 
 </body>
 </html>
